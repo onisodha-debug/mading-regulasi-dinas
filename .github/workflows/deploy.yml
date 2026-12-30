@@ -1,0 +1,32 @@
+name: Deploy Apps Script Mading Regulasi
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install -g @google/clasp
+      - name: Write clasp auth & config (Public)
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          PUBLIC_SCRIPT_ID: ${{ secrets.PUBLIC_SCRIPT_ID }}
+        run: |
+          echo "$CLASPRC_JSON" > ~/.clasprc.json
+          printf '{"scriptId":"%s","rootDir":"public-web"}\n' "$PUBLIC_SCRIPT_ID" > .clasp.json
+          clasp push --force
+          clasp deploy --description "Auto deploy public-web"
+      - name: Write clasp auth & config (Admin)
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          ADMIN_SCRIPT_ID: ${{ secrets.ADMIN_SCRIPT_ID }}
+        run: |
+          echo "$CLASPRC_JSON" > ~/.clasprc.json
+          printf '{"scriptId":"%s","rootDir":"admin-app"}\n' "$ADMIN_SCRIPT_ID" > .clasp.json
+          clasp push --force
