@@ -51,6 +51,8 @@
     .modal-body { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.55; }
     .qr-box { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; background: #f8fafc; border-radius: 10px; }
     .ai-note { font-size: 12px; color: #475569; background: #f8fafc; padding: 8px 10px; border-radius: 8px; }
+    textarea.prompt-box { width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font-family: inherit; font-size: 12px; line-height: 1.45; }
+    ol.steps { margin: 0; padding-left: 18px; font-size: 13px; color: #334155; }
   </style>
 </head>
 <body>
@@ -140,8 +142,28 @@
       <div><div class="section-label">Bedah Pasal Kunci</div><div id="mPasal"></div></div>
       <div><div class="section-label">Implementasi di Sekolah</div><div id="mImpl"></div></div>
       <div><div class="section-label">Peran Target</div><div id="mPeran"></div></div>
-      <div class="ai-note">Ringkasan AI bersifat bantu-pahami. Klik <strong>Analisis AI (Gemini)</strong> untuk menyalin prompt lalu membuka Gemini (tempel jika belum otomatis terisi).</div>
+      <div class="ai-note">Ringkasan AI bersifat bantu-pahami. Klik <strong>Analisis AI (Gemini)</strong> untuk melihat petunjuk &amp; menyalin prompt sebelum membuka Gemini.</div>
       <div class="actions" id="mActions"></div>
+    </div>
+  </dialog>
+
+  <dialog id="aiGuideModal">
+    <div class="modal-head">
+      <h2>Petunjuk Analisis AI (Gemini)</h2>
+      <button class="btn btn-ghost" id="closeAiGuide" type="button">Tutup</button>
+    </div>
+    <div class="modal-body">
+      <ol class="steps">
+        <li>Prompt sudah disiapkan (dan diupayakan tersalin otomatis ke clipboard).</li>
+        <li>Klik <strong>Buka Gemini</strong> di bawah ini.</li>
+        <li>Di Gemini, tekan <strong>Ctrl+V</strong> (atau tekan &amp; tahan lalu <strong>Tempel</strong> di HP), lalu kirim.</li>
+      </ol>
+      <textarea class="prompt-box" id="aiPromptText" rows="6" readonly></textarea>
+      <div class="meta" id="aiCopyStatus"></div>
+      <div class="actions">
+        <button class="btn btn-ghost" id="copyPromptAgain" type="button">Salin Ulang Prompt</button>
+        <a class="btn btn-ai" href="https://gemini.google.com/app" target="_blank" rel="noopener">Buka Gemini</a>
+      </div>
     </div>
   </dialog>
 
@@ -184,17 +206,38 @@
       ].join('\n');
     }
 
+    async function copyPromptToClipboard(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
     async function analyzeWithGemini(idx) {
       const item = allItems[idx];
       if (!item) return;
       const prompt = buildGeminiPrompt(item);
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(prompt);
-        }
-      } catch (_) {}
-      window.open('https://gemini.google.com/app', '_blank', 'noopener');
+      const box = document.getElementById('aiPromptText');
+      const statusEl = document.getElementById('aiCopyStatus');
+      box.value = prompt;
+      const copied = await copyPromptToClipboard(prompt);
+      statusEl.textContent = copied
+        ? 'Status: Prompt sudah tersalin ke clipboard.'
+        : 'Status: Salin manual dari kotak di atas jika clipboard diblokir browser.';
+      document.getElementById('aiGuideModal').showModal();
     }
+
+    document.getElementById('copyPromptAgain').addEventListener('click', async () => {
+      const text = document.getElementById('aiPromptText').value;
+      const copied = await copyPromptToClipboard(text);
+      document.getElementById('aiCopyStatus').textContent = copied
+        ? 'Status: Prompt berhasil disalin ulang.'
+        : 'Status: Pilih teks di kotak lalu salin manual.';
+    });
+    document.getElementById('closeAiGuide').addEventListener('click', () => document.getElementById('aiGuideModal').close());
 
     function renderWhatsNew() {
       const banner = document.getElementById('whatsNewBanner');
