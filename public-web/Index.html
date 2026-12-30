@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mading Digital Regulasi Pendidikan</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f4f6f9; color: #1f2937; }
+    header { background: #0f3d5e; color: #fff; padding: 20px 24px; }
+    header h1 { margin: 0 0 6px; font-size: 22px; }
+    header p { margin: 0; opacity: 0.9; font-size: 14px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 24px; background: #fff; border-bottom: 1px solid #e5e7eb; }
+    select, input { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; padding: 24px; }
+    .card { background: #fff; border-radius: 12px; padding: 18px; border: 1px solid #e5e7eb; display: flex; flex-direction: column; gap: 10px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: #e0f2fe; color: #0369a1; font-weight: 600; }
+    .badge.status { background: #dcfce7; color: #166534; }
+    h2 { margin: 0; font-size: 17px; line-height: 1.35; }
+    .meta { font-size: 13px; color: #4b5563; }
+    .section-label { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #64748b; margin-bottom: 2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
+    .btn { text-decoration: none; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 8px; }
+    .btn-primary { background: #0f3d5e; color: #fff; }
+    .btn-drive { background: #eef2ff; color: #3730a3; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mading Digital Regulasi Pendidikan</h1>
+    <p>Acuan ringkas untuk Guru, Kepala Sekolah, Pengawas, dan Wali Murid</p>
+  </header>
+  <div class="controls">
+    <select id="filterKlasifikasi">
+      <option value="ALL">Semua Klasifikasi</option>
+      <option value="8 SNP">8 SNP</option>
+      <option value="Program Prioritas Kementerian">Program Prioritas Kementerian</option>
+      <option value="Kegiatan Rutin">Kegiatan Rutin</option>
+      <option value="Tata Kelola, Perlindungan & Layanan">Tata Kelola, Perlindungan & Layanan</option>
+    </select>
+    <select id="filterPeran">
+      <option value="ALL">Semua Peran</option>
+      <option value="Guru">Guru</option>
+      <option value="Kepala Sekolah">Kepala Sekolah</option>
+      <option value="Pengawas">Pengawas</option>
+      <option value="Wali Murid">Wali Murid</option>
+    </select>
+    <input id="searchInput" type="search" placeholder="Cari peraturan atau pasal..." />
+  </div>
+  <main id="list" class="grid"></main>
+
+  <script>
+    let allItems = [];
+    function isValidUrl(u) { return /^https?:\/\//i.test((u || '').trim()); }
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function render() {
+      const k = document.getElementById('filterKlasifikasi').value;
+      const p = document.getElementById('filterPeran').value;
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = allItems.filter(item => {
+        const matchK = k === 'ALL' || item.klasifikasi === k;
+        const matchP = p === 'ALL' || (item.peran_target || '').toLowerCase().includes(p.toLowerCase());
+        const hay = `${item.judul_peraturan} ${item.nomor_tahun} ${item.pasal_kunci} ${item.implementasi_sekolah}`.toLowerCase();
+        return matchK && matchP && (!q || hay.includes(q));
+      });
+      const el = document.getElementById('list');
+      if (!filtered.length) {
+        el.innerHTML = '<p>Tidak ada regulasi yang cocok dengan filter.</p>';
+        return;
+      }
+      el.innerHTML = filtered.map(item => `
+        <article class="card">
+          <div class="badges">
+            <span class="badge">${escapeHtml(item.klasifikasi)}</span>
+            <span class="badge status">${escapeHtml(item.status_berlaku)}</span>
+          </div>
+          <h2>${escapeHtml(item.judul_peraturan)}</h2>
+          <div class="meta">${escapeHtml(item.nomor_tahun)} • Target: ${escapeHtml(item.peran_target)}</div>
+          <div><div class="section-label">Bedah Pasal Kunci</div><div>${escapeHtml(item.pasal_kunci)}</div></div>
+          <div><div class="section-label">Implementasi di Sekolah</div><div>${escapeHtml(item.implementasi_sekolah)}</div></div>
+          <div class="actions">
+            ${isValidUrl(item.tautan_resmi) ? `<a class="btn btn-primary" href="${escapeHtml(item.tautan_resmi)}" target="_blank" rel="noopener">Tautan Resmi</a>` : ''}
+            ${isValidUrl(item.tautan_drive) ? `<a class="btn btn-drive" href="${escapeHtml(item.tautan_drive)}" target="_blank" rel="noopener">File Drive</a>` : ''}
+          </div>
+        </article>
+      `).join('');
+    }
+    document.getElementById('filterKlasifikasi').addEventListener('change', render);
+    document.getElementById('filterPeran').addEventListener('change', render);
+    document.getElementById('searchInput').addEventListener('input', render);
+    google.script.run.withSuccessHandler(rows => { allItems = rows || []; render(); }).getPublicRegulasi();
+  </script>
+</body>
+</html>

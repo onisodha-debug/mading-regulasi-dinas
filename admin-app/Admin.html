@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Panel Admin — Mading Regulasi</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 24px; background: #f8fafc; color: #0f172a; }
+    form { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 12px; background: #fff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; }
+    input, select, textarea { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; }
+    .full { grid-column: 1 / -1; }
+    button { background: #0f3d5e; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 24px; background: #fff; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px 10px; font-size: 13px; text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>Panel Admin Mading Regulasi</h1>
+  <form id="regForm">
+    <input name="id" placeholder="ID (kosongkan untuk baru)" />
+    <select name="klasifikasi">
+      <option>8 SNP</option>
+      <option>Program Prioritas Kementerian</option>
+      <option>Kegiatan Rutin</option>
+      <option>Tata Kelola, Perlindungan & Layanan</option>
+    </select>
+    <input name="subkategori" placeholder="Subkategori" required />
+    <input name="nomor_tahun" placeholder="Nomor & Tahun" required />
+    <select name="status_berlaku"><option>Berlaku</option><option>Transisi</option><option>Dicabut</option></select>
+    <select name="status_publikasi"><option>DRAFT</option><option>TERBIT</option><option>ARSIP</option></select>
+    <input name="peran_target" placeholder="Peran Target (pisahkan dengan ;)" required />
+    <input name="editor_label" placeholder="Nama/Bidang Editor" required />
+    <input class="full" name="judul_peraturan" placeholder="Judul Peraturan" required />
+    <textarea class="full" name="pasal_kunci" rows="2" placeholder="Bedah Pasal Kunci" required></textarea>
+    <textarea class="full" name="implementasi_sekolah" rows="2" placeholder="Implementasi di Sekolah" required></textarea>
+    <input name="tautan_resmi" placeholder="Tautan Resmi (https://...)" />
+    <input name="tautan_drive" placeholder="Tautan File Google Drive (https://drive.google.com/...)" />
+    <div class="full"><button type="submit">Simpan ke Sheet & AuditLog</button></div>
+  </form>
+  <table>
+    <thead><tr><th>ID</th><th>Klasifikasi</th><th>Judul</th><th>Publikasi</th><th>Drive</th><th>Aksi</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <script>
+    let cache = [];
+    function load() {
+      google.script.run.withSuccessHandler(list => {
+        cache = list || [];
+        document.getElementById('rows').innerHTML = cache.map((r, i) => `
+          <tr>
+            <td>${r.id}</td><td>${r.klasifikasi}</td><td>${r.judul_peraturan}</td>
+            <td>${r.status_publikasi}</td><td>${r.tautan_drive ? 'Ada' : '-'}</td>
+            <td><button type="button" onclick="editRow(${i})">Edit</button></td>
+          </tr>
+        `).join('');
+      }).getAllRegulasi();
+    }
+    function editRow(i) {
+      const r = cache[i];
+      const f = document.getElementById('regForm');
+      Object.keys(r).forEach(k => { if (f.elements[k]) f.elements[k].value = r[k]; });
+    }
+    document.getElementById('regForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const f = e.target;
+      const payload = {};
+      Array.from(f.elements).forEach(el => { if (el.name) payload[el.name] = el.value; });
+      google.script.run.withSuccessHandler(() => { f.reset(); load(); }).upsertRegulasi(payload);
+    });
+    load();
+  </script>
+</body>
+</html>
