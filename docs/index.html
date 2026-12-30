@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mading Digital Regulasi Pendidikan</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f4f6f9; color: #1f2937; }
+    header { background: #0f3d5e; color: #fff; padding: 20px; }
+    header h1 { margin: 0 0 6px; font-size: 21px; }
+    header p { margin: 0; opacity: 0.9; font-size: 13px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 20px; background: #fff; border-bottom: 1px solid #e5e7eb; }
+    select, input { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; flex: 1; min-width: 160px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; padding: 20px; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; border: 1px solid #e5e7eb; display: flex; flex-direction: column; gap: 9px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: #e0f2fe; color: #0369a1; font-weight: 600; }
+    .badge.status { background: #dcfce7; color: #166534; }
+    h2 { margin: 0; font-size: 16px; line-height: 1.35; }
+    .meta { font-size: 12px; color: #4b5563; }
+    .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
+    .btn { text-decoration: none; font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 8px; }
+    .btn-primary { background: #0f3d5e; color: #fff; }
+    .btn-drive { background: #eef2ff; color: #3730a3; }
+    .notice { margin: 16px 20px 0; padding: 12px 14px; border-radius: 10px; background: #fffbeb; border: 1px solid #fde68a; font-size: 13px; color: #92400e; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mading Digital Regulasi Pendidikan</h1>
+    <p>Portal Publik (Read-Only) — Guru, Kepala Sekolah, Pengawas &amp; Wali Murid</p>
+  </header>
+  <div id="notice" class="notice" style="display:none;"></div>
+  <div class="controls">
+    <select id="filterKlasifikasi">
+      <option value="ALL">Semua Klasifikasi</option>
+      <option value="8 SNP">8 SNP</option>
+      <option value="Program Prioritas Kementerian">Program Prioritas Kementerian</option>
+      <option value="Kegiatan Rutin">Kegiatan Rutin</option>
+      <option value="Tata Kelola, Perlindungan & Layanan">Tata Kelola, Perlindungan &amp; Layanan</option>
+    </select>
+    <select id="filterPeran">
+      <option value="ALL">Semua Peran</option>
+      <option value="Guru">Guru</option>
+      <option value="Kepala Sekolah">Kepala Sekolah</option>
+      <option value="Pengawas">Pengawas</option>
+      <option value="Wali Murid">Wali Murid</option>
+    </select>
+    <input id="searchInput" type="search" placeholder="Cari peraturan atau pasal..." />
+  </div>
+  <main id="list" class="grid"></main>
+
+  <script>
+    const API_URL = 'ISI_URL_APPS_SCRIPT_PUBLIK_EXEC_DI_SINI';
+    let allItems = [];
+    const isValidUrl = u => /^https?:\/\//i.test((u || '').trim());
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    function render() {
+      const k = document.getElementById('filterKlasifikasi').value;
+      const p = document.getElementById('filterPeran').value;
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = allItems.filter(item => {
+        const matchK = k === 'ALL' || item.klasifikasi === k;
+        const matchP = p === 'ALL' || (item.peran_target || '').toLowerCase().includes(p.toLowerCase());
+        const hay = `${item.judul_peraturan} ${item.nomor_tahun} ${item.pasal_kunci} ${item.implementasi_sekolah}`.toLowerCase();
+        return matchK && matchP && (!q || hay.includes(q));
+      });
+      const el = document.getElementById('list');
+      if (!filtered.length) {
+        el.innerHTML = '<p>Tidak ada regulasi yang cocok.</p>';
+        return;
+      }
+      el.innerHTML = filtered.map(item => `
+        <article class="card">
+          <div class="badges">
+            <span class="badge">${esc(item.klasifikasi)}</span>
+            <span class="badge status">${esc(item.status_berlaku)}</span>
+          </div>
+          <h2>${esc(item.judul_peraturan)}</h2>
+          <div class="meta">${esc(item.nomor_tahun)} • Target: ${esc(item.peran_target)}</div>
+          <div><div class="section-label">Bedah Pasal Kunci</div><div>${esc(item.pasal_kunci)}</div></div>
+          <div><div class="section-label">Implementasi di Sekolah</div><div>${esc(item.implementasi_sekolah)}</div></div>
+          <div class="actions">
+            ${isValidUrl(item.tautan_resmi) ? `<a class="btn btn-primary" href="${esc(item.tautan_resmi)}" target="_blank" rel="noopener">Tautan Resmi</a>` : ''}
+            ${isValidUrl(item.tautan_drive) ? `<a class="btn btn-drive" href="${esc(item.tautan_drive)}" target="_blank" rel="noopener">File Drive</a>` : ''}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    async function init() {
+      const notice = document.getElementById('notice');
+      if (!API_URL.startsWith('https://')) {
+        notice.style.display = 'block';
+        notice.textContent = 'Atur API_URL di docs/index.html dengan URL Web App Publik + ?mode=json.';
+        return;
+      }
+      try {
+        const res = await fetch(`${API_URL}?mode=json`);
+        const data = await res.json();
+        allItems = (data && data.items) || [];
+        render();
+      } catch (err) {
+        notice.style.display = 'block';
+        notice.textContent = 'Gagal memuat data regulasi. Pastikan Web App Publik sudah diatur Anyone.';
+      }
+    }
+
+    document.getElementById('filterKlasifikasi').addEventListener('change', render);
+    document.getElementById('filterPeran').addEventListener('change', render);
+    document.getElementById('searchInput').addEventListener('input', render);
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin — Mading Regulasi</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+    header { background: #1e293b; color: #fff; padding: 18px 20px; }
+    header h1 { margin: 0 0 4px; font-size: 20px; }
+    header p { margin: 0; font-size: 13px; opacity: 0.85; }
+    .box { max-width: 720px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; margin-bottom: 14px; }
+    .btn { display: inline-block; background: #0f3d5e; color: #fff; text-decoration: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; border: 0; cursor: pointer; }
+    .note { font-size: 13px; color: #475569; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Gerbang Admin — Mading Regulasi</h1>
+    <p>Akses internal tim dinas (terpisah dari portal publik)</p>
+  </header>
+  <div class="box">
+    <label for="adminUrl">URL Web App Admin (disimpan lokal di perangkat ini)</label>
+    <input id="adminUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+    <button class="btn" id="openAdmin">Simpan &amp; Buka Panel Admin</button>
+    <p class="note" style="margin-top:14px;">
+      Catatan keamanan: halaman GitHub Pages ini hanya gerbang penanda agar mudah dibuka di HP.
+      Hak tulis tetap dijaga oleh pengaturan akses Web App Admin di Google Apps Script (jangan dibagikan ke publik).
+    </p>
+  </div>
+  <script>
+    const KEY = 'mading_admin_webapp_url';
+    const input = document.getElementById('adminUrl');
+    input.value = localStorage.getItem(KEY) || '';
+    document.getElementById('openAdmin').addEventListener('click', () => {
+      const url = input.value.trim();
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(url)) {
+        alert('Masukkan URL Web App Admin yang valid.');
+        return;
+      }
+      localStorage.setItem(KEY, url);
+      window.open(url, '_blank', 'noopener');
+    });
+  </script>
+</body>
+</html>
