@@ -126,7 +126,7 @@
     <div class="ar-stage">
       <video id="arVideo" playsinline muted autoplay></video>
       <div class="ar-content">
-        <img id="ainaImg" class="aina-avatar" src="assets/bu-aina.jpg" alt="Bu Ayza" />
+        <img id="ainaImg" class="aina-avatar" src="assets/bu-aina.jpg.jpeg" alt="Bu Ayza" />
         <div>
           <div class="bubble">
             <strong id="arHostName">Bu Ayza — Asisten Mading Digital</strong>
@@ -228,11 +228,11 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzjrgcjMOsQbyLIRx8AR8tyW6A5OmNWB1TvQ_uxcCmWSXeDtqxf9Eu9FdC9uaky-Ikl/exec';
     const AR_CATEGORIES = [
-      { label: '8 SNP', persona: 'Pak Sony', img: 'assets/pak-sony.jpg', desc: 'Standar mutu nasional' },
-      { label: 'Program Prioritas Kementerian', persona: 'Bu Endhah', img: 'assets/bu-endhah.jpg', desc: 'Akreditasi & mutu' },
-      { label: 'Kegiatan Rutin', persona: 'Bu Idha', img: 'assets/bu-idha.jpg', desc: 'SPMB & agenda berkala' },
-      { label: 'Tata Kelola, Perlindungan & Layanan', persona: 'Pak Chan', img: 'assets/pak-chan.jpg', desc: 'Keamanan & layanan' },
-      { label: 'Perda / Kebijakan Dinas / Aturan Kedaruratan', persona: 'Bu Ayza', img: 'assets/bu-aina.jpg', desc: 'Daerah & darurat' }
+      { label: '8 SNP', persona: 'Pak Sony', img: 'assets/pak-sony.jpg.jpeg', desc: 'Standar mutu nasional' },
+      { label: 'Program Prioritas Kementerian', persona: 'Bu Endhah', img: 'assets/bu-endhah.jpg.jpeg', desc: 'Akreditasi & mutu' },
+      { label: 'Kegiatan Rutin', persona: 'Bu Idha', img: 'assets/bu-idha.jpg.jpeg', desc: 'SPMB & agenda berkala' },
+      { label: 'Tata Kelola, Perlindungan & Layanan', persona: 'Pak Chan', img: 'assets/pak-chan.jpg.jpeg', desc: 'Keamanan & layanan' },
+      { label: 'Perda / Kebijakan Dinas / Aturan Kedaruratan', persona: 'Bu Ayza', img: 'assets/bu-aina.jpg.jpeg', desc: 'Daerah & darurat' }
     ];
     let allItems = [];
     let selectedRole = 'ALL';
@@ -263,7 +263,7 @@
       document.getElementById('viewDinas').style.display = v === 'dinas' ? 'block' : 'none';
       document.getElementById('viewFaq').style.display = v === 'faq' ? 'block' : 'none';
       if (v === 'ar') {
-        document.getElementById('ainaImg').src = 'assets/bu-aina.jpg';
+        document.getElementById('ainaImg').src = 'assets/bu-aina.jpg.jpeg';
         document.getElementById('arHostName').textContent = 'Bu Ayza — Asisten Mading Digital';
         document.getElementById('arSpeechText').textContent =
           'Halo! Saya Bu Ayza. Selamat datang di Mading Digital Regulasi Pendidikan. Silakan pilih salah satu dari 5 kategori di samping (Pak Sony, Bu Endhah, Bu Idha, Pak Chan, atau Bu Ayza) untuk membuka regulasinya.';
