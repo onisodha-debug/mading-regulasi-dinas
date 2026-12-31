@@ -62,8 +62,9 @@
     .ar-person-btn img { width: 64px; height: 84px; object-fit: contain; border-radius: 8px; }
     .ar-person-btn strong { font-size: 12px; }
     .ar-person-btn span { font-size: 10px; opacity: 0.9; line-height: 1.25; }
-    .persona-intro { display: none; flex-direction: column; align-items: center; gap: 10px; max-width: 560px; width: 100%; background: rgba(15,23,42,0.86); border: 1px solid rgba(255,255,255,0.3); border-radius: 16px; padding: 16px; }
-    .persona-intro.open { display: flex; }
+    .persona-stage { display: none; flex-direction: column; align-items: center; gap: 16px; max-width: 620px; width: 100%; background: rgba(15,23,42,0.92); border: 1px solid rgba(255,255,255,0.3); border-radius: 18px; padding: 24px 20px; }
+    .persona-stage.open { display: flex; }
+    .persona-stage img { width: 180px; height: 230px; object-fit: contain; cursor: pointer; filter: drop-shadow(0 12px 22px rgba(0,0,0,0.45)); animation: ainaFloat 3s ease-in-out infinite; }
     dialog { border: 1px solid #cbd5e1; border-radius: 14px; padding: 20px; max-width: 560px; width: calc(100% - 32px); }
     dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
     .modal-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
@@ -153,37 +154,38 @@
   <div class="ar-overlay" id="arOverlay" aria-hidden="true">
     <video id="arVideo" playsinline muted autoplay></video>
     <div class="ar-top">
-      <div class="meta" style="color:#fff;">AR Ruangan — Ketuk Bu Ayza untuk memunculkan 5 karakter</div>
+      <div class="meta" style="color:#fff;" id="arTopLabel">AR Ruangan — Ketuk Bu Ayza untuk memunculkan 5 karakter</div>
       <div class="actions" style="padding:0;">
         <button class="btn btn-primary" id="btnOverlayCam" type="button">Kamera AR</button>
         <button class="btn btn-ghost" id="btnCloseAr" type="button">Masuk Mading</button>
       </div>
     </div>
     <div class="ar-center">
-      <img id="ainaImg" class="aina-float" src="assets/bu-aina.png" alt="Bu Ayza" title="Ketuk Bu Ayza" />
-      <div class="bubble">
-        <strong id="arHostName">Bu Ayza — Asisten Mading Digital</strong>
-        <p id="arSpeechText" style="margin:6px 0 0; font-size:14px;">
-          Halo! Saya Bu Ayza. Selamat datang di Mading Digital Regulasi Pendidikan. Ketuk saya untuk menampilkan 5 karakter kategori.
-        </p>
-      </div>
-      <div class="actions" style="justify-content:center; padding:0;">
-        <button class="btn btn-ai" id="btnSpeak" type="button">Bacakan</button>
-        <button class="btn btn-ghost" id="btnStopSpeak" type="button">Stop</button>
-        <button class="btn btn-primary" id="btnToggleRoster" type="button">Tampilkan 5 Karakter</button>
-      </div>
-      <div class="ar-roster" id="arRoster"></div>
-      <div class="persona-intro" id="personaIntro">
-        <div style="display:flex; align-items:center; gap:12px; width:100%; text-align:left;">
-          <img id="introImg" src="assets/bu-aina.png" alt="" style="width:64px; height:84px; object-fit:contain;" />
-          <div>
-            <strong id="introName"></strong>
-            <div class="meta" style="color:#e2e8f0;" id="introCat"></div>
-            <p id="introGreeting" style="margin:6px 0 0; font-size:13px;"></p>
-          </div>
+      <div id="arWelcomeGroup" style="display:flex; flex-direction:column; align-items:center; gap:14px; width:100%;">
+        <img id="ainaImg" class="aina-float" src="assets/bu-aina.png" alt="Bu Ayza" title="Ketuk Bu Ayza" />
+        <div class="bubble">
+          <strong id="arHostName">Bu Ayza — Asisten Mading Digital</strong>
+          <p id="arSpeechText" style="margin:6px 0 0; font-size:14px;">
+            Halo! Saya Bu Ayza. Selamat datang di Mading Digital Regulasi Pendidikan. Ketuk saya untuk menampilkan 5 karakter kategori.
+          </p>
         </div>
-        <div class="actions" style="width:100%; justify-content:flex-end; padding:0;">
-          <button class="btn btn-ghost" id="btnIntroSpeak" type="button">Bacakan Sambutan</button>
+        <div class="actions" style="justify-content:center; padding:0;">
+          <button class="btn btn-ai" id="btnSpeak" type="button">Bacakan</button>
+          <button class="btn btn-ghost" id="btnStopSpeak" type="button">Stop</button>
+        </div>
+        <div class="ar-roster" id="arRoster"></div>
+      </div>
+
+      <div class="persona-stage" id="personaStage">
+        <img id="introImg" src="assets/bu-aina.png" alt="" title="Ketuk karakter untuk masuk ke regulasi" />
+        <div class="bubble">
+          <strong id="introName"></strong>
+          <div class="meta" id="introCat"></div>
+          <p id="introGreeting" style="margin:8px 0 0; font-size:14px;"></p>
+        </div>
+        <div class="actions" style="justify-content:center; padding:0;">
+          <button class="btn btn-ghost" id="btnBackToRoster" type="button">Kembali</button>
+          <button class="btn btn-ai" id="btnIntroSpeak" type="button">Bacakan Sambutan</button>
           <button class="btn btn-primary" id="btnEnterCategory" type="button">Masuk Kategori</button>
         </div>
       </div>
@@ -303,8 +305,10 @@
       const overlay = document.getElementById('arOverlay');
       overlay.classList.add('active');
       overlay.setAttribute('aria-hidden', 'false');
+      document.getElementById('arWelcomeGroup').style.display = 'flex';
+      document.getElementById('personaStage').classList.remove('open');
       document.getElementById('arRoster').classList.remove('open');
-      document.getElementById('personaIntro').classList.remove('open');
+      document.getElementById('arTopLabel').textContent = 'AR Ruangan — Ketuk Bu Ayza untuk memunculkan 5 karakter';
       pendingCategory = null;
       currentSpeakerGender = 'female';
       document.getElementById('arHostName').textContent = 'Bu Ayza — Asisten Mading Digital';
@@ -324,13 +328,18 @@
       overlay.setAttribute('aria-hidden', 'true');
     }
 
-    function toggleRoster() {
-      const roster = document.getElementById('arRoster');
-      roster.classList.toggle('open');
-      if (roster.classList.contains('open')) {
-        document.getElementById('arSpeechText').textContent =
-          'Silakan pilih salah satu dari 5 karakter di bawah untuk mendengar sambutannya.';
-      }
+    function revealRoster() {
+      document.getElementById('arRoster').classList.add('open');
+      document.getElementById('arSpeechText').textContent =
+        'Silakan pilih salah satu dari 5 karakter di bawah untuk mendengar sambutannya.';
+    }
+
+    function enterPendingCategory() {
+      if (!pendingCategory) return;
+      document.getElementById('filterKlasifikasi').value = pendingCategory.label;
+      render();
+      closeArOverlay();
+      switchTab('regulasi');
     }
 
     function renderArRoster() {
@@ -346,31 +355,35 @@
         btn.addEventListener('click', () => {
           const c = AR_CATEGORIES[Number(btn.dataset.idx)];
           if (!c) return;
+          stopSpeech();
           pendingCategory = c;
           currentSpeakerGender = c.gender;
           document.getElementById('introImg').src = c.img;
           document.getElementById('introName').textContent = c.persona;
           document.getElementById('introCat').textContent = c.label;
           document.getElementById('introGreeting').textContent = c.greeting;
-          document.getElementById('personaIntro').classList.add('open');
+          document.getElementById('arWelcomeGroup').style.display = 'none';
+          document.getElementById('personaStage').classList.add('open');
+          document.getElementById('arTopLabel').textContent = `Sambutan ${c.persona} — Ketuk karakter untuk masuk`;
         });
       });
     }
 
+    document.getElementById('introImg').addEventListener('click', enterPendingCategory);
+    document.getElementById('btnBackToRoster').addEventListener('click', () => {
+      stopSpeech();
+      document.getElementById('personaStage').classList.remove('open');
+      document.getElementById('arWelcomeGroup').style.display = 'flex';
+      document.getElementById('arRoster').classList.add('open');
+      document.getElementById('arTopLabel').textContent = 'AR Ruangan — Pilih 1 dari 5 karakter';
+    });
     document.getElementById('btnIntroSpeak').addEventListener('click', () => {
       if (!pendingCategory) return;
       speakText(pendingCategory.greeting, pendingCategory.persona);
     });
-    document.getElementById('btnEnterCategory').addEventListener('click', () => {
-      if (!pendingCategory) return;
-      document.getElementById('filterKlasifikasi').value = pendingCategory.label;
-      render();
-      closeArOverlay();
-      switchTab('regulasi');
-    });
+    document.getElementById('btnEnterCategory').addEventListener('click', enterPendingCategory);
 
-    document.getElementById('ainaImg').addEventListener('click', toggleRoster);
-    document.getElementById('btnToggleRoster').addEventListener('click', toggleRoster);
+    document.getElementById('ainaImg').addEventListener('click', revealRoster);
     document.getElementById('btnCloseAr').addEventListener('click', () => { closeArOverlay(); switchTab('regulasi'); });
     document.getElementById('btnSpeak').addEventListener('click', () => {
       speakText(document.getElementById('arSpeechText').textContent, document.getElementById('arHostName').textContent);
