@@ -50,7 +50,7 @@
     .ar-overlay video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.45; display: none; pointer-events: none; }
     .ar-top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .ar-center { position: relative; z-index: 2; margin: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 820px; width: 100%; text-align: center; }
-    .aina-float { width: 190px; height: 250px; object-fit: contain; border-radius: 18px; background: rgba(255,255,255,0.14); padding: 6px; cursor: pointer; box-shadow: 0 18px 40px rgba(0,0,0,0.45); animation: ainaFloat 3s ease-in-out infinite; }
+    .aina-float { width: 190px; height: 250px; object-fit: contain; border-radius: 18px; padding: 6px; cursor: pointer; filter: drop-shadow(0 14px 24px rgba(0,0,0,0.45)); animation: ainaFloat 3s ease-in-out infinite; }
     .aina-float.speaking { animation: ainaTalk 0.6s ease-in-out infinite; }
     @keyframes ainaFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
     @keyframes ainaTalk { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04) translateY(-4px); } }
@@ -59,9 +59,11 @@
     .ar-roster.open { display: grid; }
     .ar-person-btn { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.35); color: #fff; border-radius: 12px; padding: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .ar-person-btn:hover { background: rgba(255,255,255,0.25); }
-    .ar-person-btn img { width: 64px; height: 84px; object-fit: contain; border-radius: 8px; background: rgba(255,255,255,0.92); }
+    .ar-person-btn img { width: 64px; height: 84px; object-fit: contain; border-radius: 8px; }
     .ar-person-btn strong { font-size: 12px; }
     .ar-person-btn span { font-size: 10px; opacity: 0.9; line-height: 1.25; }
+    .persona-intro { display: none; flex-direction: column; align-items: center; gap: 10px; max-width: 560px; width: 100%; background: rgba(15,23,42,0.86); border: 1px solid rgba(255,255,255,0.3); border-radius: 16px; padding: 16px; }
+    .persona-intro.open { display: flex; }
     dialog { border: 1px solid #cbd5e1; border-radius: 14px; padding: 20px; max-width: 560px; width: calc(100% - 32px); }
     dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
     .modal-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
@@ -171,6 +173,20 @@
         <button class="btn btn-primary" id="btnToggleRoster" type="button">Tampilkan 5 Karakter</button>
       </div>
       <div class="ar-roster" id="arRoster"></div>
+      <div class="persona-intro" id="personaIntro">
+        <div style="display:flex; align-items:center; gap:12px; width:100%; text-align:left;">
+          <img id="introImg" src="assets/bu-aina.png" alt="" style="width:64px; height:84px; object-fit:contain;" />
+          <div>
+            <strong id="introName"></strong>
+            <div class="meta" style="color:#e2e8f0;" id="introCat"></div>
+            <p id="introGreeting" style="margin:6px 0 0; font-size:13px;"></p>
+          </div>
+        </div>
+        <div class="actions" style="width:100%; justify-content:flex-end; padding:0;">
+          <button class="btn btn-ghost" id="btnIntroSpeak" type="button">Bacakan Sambutan</button>
+          <button class="btn btn-primary" id="btnEnterCategory" type="button">Masuk Kategori</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -232,15 +248,16 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzjrgcjMOsQbyLIRx8AR8tyW6A5OmNWB1TvQ_uxcCmWSXeDtqxf9Eu9FdC9uaky-Ikl/exec';
     const AR_CATEGORIES = [
-      { label: '8 SNP', persona: 'Pak Sony', gender: 'male', img: 'assets/pak-sony.png', desc: 'Standar mutu nasional' },
-      { label: 'Program Prioritas Kementerian', persona: 'Bu Endhah', gender: 'female', img: 'assets/bu-endhah.png', desc: 'Akreditasi & mutu' },
-      { label: 'Kegiatan Rutin', persona: 'Bu Idha', gender: 'female', img: 'assets/bu-idha.png', desc: 'SPMB & agenda berkala' },
-      { label: 'Tata Kelola, Perlindungan & Layanan', persona: 'Pak Chan', gender: 'male', img: 'assets/pak-chan.png', desc: 'Keamanan & layanan' },
-      { label: 'Perda / Kebijakan Dinas / Aturan Kedaruratan', persona: 'Bu Ayza', gender: 'female', img: 'assets/bu-aina.png', desc: 'Daerah & darurat' }
+      { label: '8 SNP', persona: 'Pak Sony', gender: 'male', img: 'assets/pak-sony.png', desc: 'Standar mutu nasional', greeting: 'Halo, saya Pak Sony. Saya siap mendampingi Anda menelaah 8 Standar Nasional Pendidikan.' },
+      { label: 'Program Prioritas Kementerian', persona: 'Bu Endhah', gender: 'female', img: 'assets/bu-endhah.png', desc: 'Akreditasi & mutu', greeting: 'Halo, saya Bu Endhah. Mari kita cek acuan Program Prioritas Kementerian dan penjaminan mutu.' },
+      { label: 'Kegiatan Rutin', persona: 'Bu Idha', gender: 'female', img: 'assets/bu-idha.png', desc: 'SPMB & agenda berkala', greeting: 'Halo, saya Bu Idha. Di sini kita bahas alur SPMB dan kegiatan rutin satuan pendidikan.' },
+      { label: 'Tata Kelola, Perlindungan & Layanan', persona: 'Pak Chan', gender: 'male', img: 'assets/pak-chan.png', desc: 'Keamanan & layanan', greeting: 'Halo, saya Pak Chan. Saya bantu mengarahkan tata kelola, perlindungan anak, dan layanan publik.' },
+      { label: 'Perda / Kebijakan Dinas / Aturan Kedaruratan', persona: 'Bu Ayza', gender: 'female', img: 'assets/bu-aina.png', desc: 'Daerah & darurat', greeting: 'Halo, saya Bu Ayza. Silakan lihat kebijakan daerah, SE dinas, serta panduan kedaruratan.' }
     ];
     let allItems = [];
     let selectedRole = 'ALL';
     let currentSpeakerGender = 'female';
+    let pendingCategory = null;
     let camStream = null;
     const isValidUrl = u => /^https?:\/\//i.test((u || '').trim());
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -287,6 +304,8 @@
       overlay.classList.add('active');
       overlay.setAttribute('aria-hidden', 'false');
       document.getElementById('arRoster').classList.remove('open');
+      document.getElementById('personaIntro').classList.remove('open');
+      pendingCategory = null;
       currentSpeakerGender = 'female';
       document.getElementById('arHostName').textContent = 'Bu Ayza — Asisten Mading Digital';
       document.getElementById('arSpeechText').textContent =
@@ -310,14 +329,14 @@
       roster.classList.toggle('open');
       if (roster.classList.contains('open')) {
         document.getElementById('arSpeechText').textContent =
-          'Silakan pilih salah satu dari 5 karakter di bawah untuk membuka regulasinya.';
+          'Silakan pilih salah satu dari 5 karakter di bawah untuk mendengar sambutannya.';
       }
     }
 
     function renderArRoster() {
       const roster = document.getElementById('arRoster');
-      roster.innerHTML = AR_CATEGORIES.map(c => `
-        <button class="ar-person-btn" type="button" data-cat="${esc(c.label)}" data-gender="${esc(c.gender)}">
+      roster.innerHTML = AR_CATEGORIES.map((c, i) => `
+        <button class="ar-person-btn" type="button" data-idx="${i}">
           <img src="${esc(c.img)}" alt="${esc(c.persona)}" />
           <strong>${esc(c.persona)}</strong>
           <span>${esc(c.label)}</span>
@@ -325,14 +344,30 @@
       `).join('');
       roster.querySelectorAll('.ar-person-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          currentSpeakerGender = btn.dataset.gender || 'female';
-          document.getElementById('filterKlasifikasi').value = btn.dataset.cat;
-          render();
-          closeArOverlay();
-          switchTab('regulasi');
+          const c = AR_CATEGORIES[Number(btn.dataset.idx)];
+          if (!c) return;
+          pendingCategory = c;
+          currentSpeakerGender = c.gender;
+          document.getElementById('introImg').src = c.img;
+          document.getElementById('introName').textContent = c.persona;
+          document.getElementById('introCat').textContent = c.label;
+          document.getElementById('introGreeting').textContent = c.greeting;
+          document.getElementById('personaIntro').classList.add('open');
         });
       });
     }
+
+    document.getElementById('btnIntroSpeak').addEventListener('click', () => {
+      if (!pendingCategory) return;
+      speakText(pendingCategory.greeting, pendingCategory.persona);
+    });
+    document.getElementById('btnEnterCategory').addEventListener('click', () => {
+      if (!pendingCategory) return;
+      document.getElementById('filterKlasifikasi').value = pendingCategory.label;
+      render();
+      closeArOverlay();
+      switchTab('regulasi');
+    });
 
     document.getElementById('ainaImg').addEventListener('click', toggleRoster);
     document.getElementById('btnToggleRoster').addEventListener('click', toggleRoster);
