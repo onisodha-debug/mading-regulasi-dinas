@@ -228,28 +228,53 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzjrgcjMOsQbyLIRx8AR8tyW6A5OmNWB1TvQ_uxcCmWSXeDtqxf9Eu9FdC9uaky-Ikl/exec';
     const AR_CATEGORIES = [
-      { label: '8 SNP', persona: 'Pak Sony', img: 'assets/pak-sony.jpg.jpeg', desc: 'Standar mutu nasional' },
-      { label: 'Program Prioritas Kementerian', persona: 'Bu Endhah', img: 'assets/bu-endhah.jpg.jpeg', desc: 'Akreditasi & mutu' },
-      { label: 'Kegiatan Rutin', persona: 'Bu Idha', img: 'assets/bu-idha.jpg.jpeg', desc: 'SPMB & agenda berkala' },
-      { label: 'Tata Kelola, Perlindungan & Layanan', persona: 'Pak Chan', img: 'assets/pak-chan.jpg.jpeg', desc: 'Keamanan & layanan' },
-      { label: 'Perda / Kebijakan Dinas / Aturan Kedaruratan', persona: 'Bu Ayza', img: 'assets/bu-aina.jpg.jpeg', desc: 'Daerah & darurat' }
+      { label: '8 SNP', persona: 'Pak Sony', gender: 'male', img: 'assets/pak-sony.jpg.jpeg', desc: 'Standar mutu nasional' },
+      { label: 'Program Prioritas Kementerian', persona: 'Bu Endhah', gender: 'female', img: 'assets/bu-endhah.jpg.jpeg', desc: 'Akreditasi & mutu' },
+      { label: 'Kegiatan Rutin', persona: 'Bu Idha', gender: 'female', img: 'assets/bu-idha.jpg.jpeg', desc: 'SPMB & agenda berkala' },
+      { label: 'Tata Kelola, Perlindungan & Layanan', persona: 'Pak Chan', gender: 'male', img: 'assets/pak-chan.jpg.jpeg', desc: 'Keamanan & layanan' },
+      { label: 'Perda / Kebijakan Dinas / Aturan Kedaruratan', persona: 'Bu Ayza', gender: 'female', img: 'assets/bu-aina.jpg.jpeg', desc: 'Daerah & darurat' }
     ];
     let allItems = [];
     let selectedRole = 'ALL';
+    let currentSpeakerGender = 'female';
     let camStream = null;
     const isValidUrl = u => /^https?:\/\//i.test((u || '').trim());
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    function detectGenderFromSpeaker(label) {
+      const s = String(label || '').trim().toLowerCase();
+      if (/\bpak\b|\bmas\b|\bbung\b/.test(s)) return 'male';
+      if (/\bbu\b|\bibu\b|\bmbak\b/.test(s)) return 'female';
+      return 'female';
+    }
+
+    function pickIndonesianVoice(gender) {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const idVoices = voices.filter(v => /id(-|_)?id/i.test(v.lang || ''));
+      const pool = idVoices.length ? idVoices : voices;
+      const femaleHint = /damayanti|gadis|female|woman|girl|ayu|siti/i;
+      const maleHint = /male|man|boy|ardi|budi|andar/i;
+      if (gender === 'male') {
+        return pool.find(v => maleHint.test(v.name)) || idVoices[0] || null;
+      }
+      return pool.find(v => femaleHint.test(v.name)) || idVoices[0] || null;
+    }
 
     function stopSpeech() {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       document.getElementById('ainaImg').classList.remove('speaking');
     }
 
-    function speakText(text) {
+    function speakText(text, speakerLabel) {
       stopSpeech();
       if (!('speechSynthesis' in window)) return;
+      const gender = speakerLabel ? detectGenderFromSpeaker(speakerLabel) : currentSpeakerGender;
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'id-ID';
+      const voice = pickIndonesianVoice(gender);
+      if (voice) utter.voice = voice;
+      utter.pitch = gender === 'male' ? 0.85 : 1.15;
       utter.onstart = () => document.getElementById('ainaImg').classList.add('speaking');
       utter.onend = () => document.getElementById('ainaImg').classList.remove('speaking');
       utter.onerror = () => document.getElementById('ainaImg').classList.remove('speaking');
@@ -263,6 +288,7 @@
       document.getElementById('viewDinas').style.display = v === 'dinas' ? 'block' : 'none';
       document.getElementById('viewFaq').style.display = v === 'faq' ? 'block' : 'none';
       if (v === 'ar') {
+        currentSpeakerGender = 'female';
         document.getElementById('ainaImg').src = 'assets/bu-aina.jpg.jpeg';
         document.getElementById('arHostName').textContent = 'Bu Ayza — Asisten Mading Digital';
         document.getElementById('arSpeechText').textContent =
@@ -273,7 +299,7 @@
     function renderArCategories() {
       const grid = document.getElementById('arCatGrid');
       grid.innerHTML = AR_CATEGORIES.map(c => `
-        <button class="ar-cat-card" type="button" data-cat="${esc(c.label)}" data-img="${esc(c.img)}" data-persona="${esc(c.persona)}">
+        <button class="ar-cat-card" type="button" data-cat="${esc(c.label)}" data-img="${esc(c.img)}" data-persona="${esc(c.persona)}" data-gender="${esc(c.gender)}">
           <img src="${esc(c.img)}" alt="${esc(c.persona)}" />
           <div>
             <strong>${esc(c.persona)} • ${esc(c.label)}</strong>
@@ -284,6 +310,7 @@
       grid.querySelectorAll('.ar-cat-card').forEach(btn => {
         btn.addEventListener('click', () => {
           stopSpeech();
+          currentSpeakerGender = btn.dataset.gender || detectGenderFromSpeaker(btn.dataset.persona);
           const cat = btn.dataset.cat;
           document.getElementById('filterKlasifikasi').value = cat;
           render();
@@ -293,7 +320,10 @@
     }
 
     document.getElementById('btnSpeak').addEventListener('click', () => {
-      speakText(document.getElementById('arSpeechText').textContent);
+      speakText(
+        document.getElementById('arSpeechText').textContent,
+        document.getElementById('arHostName').textContent
+      );
     });
     document.getElementById('btnStopSpeak').addEventListener('click', stopSpeech);
 
@@ -524,6 +554,9 @@
     document.getElementById('filterKlasifikasi').addEventListener('change', render);
     document.getElementById('filterStatus').addEventListener('change', render);
     document.getElementById('searchInput').addEventListener('input', render);
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {};
+    }
     init();
   </script>
 </body>
