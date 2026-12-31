@@ -20,7 +20,7 @@
     .new-chip { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 10px; padding: 8px 12px; text-align: left; cursor: pointer; max-width: 280px; }
     .new-chip strong { display: block; font-size: 13px; color: #0f172a; line-height: 1.3; }
     .new-chip span { font-size: 11px; color: #475569; }
-    .tabs { display: flex; gap: 8px; padding: 12px 20px 0; background: #fff; border-bottom: 1px solid #e5e7eb; margin-top: 14px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px 0; background: #fff; border-bottom: 1px solid #e5e7eb; margin-top: 14px; }
     .tab { border: 0; background: transparent; padding: 10px 14px; font-size: 14px; font-weight: 600; color: #4b5563; cursor: pointer; border-bottom: 2px solid transparent; }
     .tab.active { color: #0f3d5e; border-bottom-color: #0f3d5e; }
     .controls { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 20px; background: #fff; border-bottom: 1px solid #e5e7eb; }
@@ -45,6 +45,22 @@
     details { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 16px; }
     summary { font-weight: 700; cursor: pointer; color: #0f3d5e; }
     details p { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: #374151; }
+    .ar-wrap { max-width: 980px; margin: 20px auto; padding: 0 20px; }
+    .ar-stage { position: relative; background: linear-gradient(160deg, #0f3d5e 0%, #1e293b 100%); color: #fff; border-radius: 16px; padding: 20px; overflow: hidden; min-height: 360px; display: flex; flex-direction: column; gap: 16px; }
+    .ar-stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.35; display: none; }
+    .ar-content { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(190px, 240px) 1fr; gap: 18px; align-items: center; }
+    @media (max-width: 720px) { .ar-content { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
+    .aina-avatar { width: 180px; height: 240px; object-fit: contain; border-radius: 16px; background: rgba(255,255,255,0.12); padding: 6px; animation: ainaFloat 3.2s ease-in-out infinite; }
+    .aina-avatar.speaking { animation: ainaTalk 0.65s ease-in-out infinite; }
+    @keyframes ainaFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
+    @keyframes ainaTalk { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03) translateY(-3px); } }
+    .bubble { background: rgba(255,255,255,0.96); color: #0f172a; border-radius: 14px; padding: 14px 16px; }
+    .ar-cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 8px; }
+    .ar-cat-card { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28); color: #fff; border-radius: 12px; padding: 10px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+    .ar-cat-card:hover { background: rgba(255,255,255,0.22); }
+    .ar-cat-card img { width: 48px; height: 64px; object-fit: contain; border-radius: 8px; background: rgba(255,255,255,0.92); flex-shrink: 0; }
+    .ar-cat-card strong { display: block; font-size: 12px; line-height: 1.25; }
+    .ar-cat-card span { font-size: 11px; opacity: 0.9; }
     dialog { border: 1px solid #cbd5e1; border-radius: 14px; padding: 20px; max-width: 560px; width: calc(100% - 32px); }
     dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
     .modal-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
@@ -79,7 +95,8 @@
 
   <div class="tabs">
     <button class="tab active" data-view="regulasi">Daftar Regulasi</button>
-    <button class="tab" data-view="daerah">Aturan Daerah &amp; Darurat</button>
+    <button class="tab" data-view="ar">Mode AR (Bu Ayza)</button>
+    <button class="tab" data-view="dinas">Perda / Kebijakan Dinas / Aturan Kedaruratan</button>
     <button class="tab" data-view="faq">FAQ &amp; Mitos/Fakta</button>
   </div>
   <div id="notice" class="notice" style="display:none;"></div>
@@ -92,6 +109,7 @@
         <option value="Program Prioritas Kementerian">Program Prioritas Kementerian</option>
         <option value="Kegiatan Rutin">Kegiatan Rutin</option>
         <option value="Tata Kelola, Perlindungan & Layanan">Tata Kelola, Perlindungan &amp; Layanan</option>
+        <option value="Perda / Kebijakan Dinas / Aturan Kedaruratan">Perda / Kebijakan Dinas / Aturan Kedaruratan</option>
       </select>
       <select id="filterStatus">
         <option value="ALL">Semua Status Berlaku</option>
@@ -104,15 +122,37 @@
     <main id="list" class="grid"></main>
   </section>
 
-  <section id="viewDaerah" class="faq-wrap" style="display:none;">
-    <details open>
-      <summary>Aturan Daerah (Perda / Perbup / SE Dinas)</summary>
-      <p>Tambahkan regulasi daerah pada tab <code>Regulasi</code> di Google Sheet dengan <code>subkategori</code> memuat <strong>Daerah</strong> atau <strong>SE Dinas</strong> agar otomatis terhubung dengan rujukan pusat.</p>
-    </details>
-    <details open>
-      <summary>Penanganan Darurat &amp; Keamanan Satuan Pendidikan</summary>
-      <p>Untuk situasi darurat (bencana, gangguan keamanan, atau kekerasan di sekolah), prioritaskan keselamatan peserta didik &amp; GTK, aktifkan tim pencegahan/satgas, catat bukti seperlunya, dan hubungi kanal resmi dinas.</p>
-    </details>
+  <section id="viewAr" class="ar-wrap" style="display:none;">
+    <div class="ar-stage">
+      <video id="arVideo" playsinline muted autoplay></video>
+      <div class="ar-content">
+        <img id="ainaImg" class="aina-avatar" src="assets/bu-aina.jpg" alt="Bu Ayza" />
+        <div>
+          <div class="bubble">
+            <strong id="arHostName">Bu Ayza — Asisten Mading Digital</strong>
+            <p id="arSpeechText" style="margin:6px 0 0; font-size:14px;">
+              Halo! Saya Bu Ayza. Selamat datang di Mading Digital Regulasi Pendidikan. Silakan pilih salah satu dari 5 kategori di samping (Pak Sony, Bu Endhah, Bu Idha, Pak Chan, atau Bu Ayza) untuk membuka regulasinya.
+            </p>
+          </div>
+          <div class="actions" style="margin-top:10px;">
+            <button class="btn btn-ai" id="btnSpeak" type="button">Bacakan</button>
+            <button class="btn btn-ghost" id="btnStopSpeak" type="button">Stop</button>
+            <button class="btn btn-primary" id="btnToggleCam" type="button">Kamera AR</button>
+          </div>
+          <div class="ar-cat-grid" id="arCatGrid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewDinas" style="display:none;">
+    <div class="faq-wrap" style="margin-bottom:0;">
+      <details open>
+        <summary>Panduan Singkat Penanganan Kedaruratan Satuan Pendidikan</summary>
+        <p>Untuk situasi darurat (bencana, gangguan keamanan, atau kekerasan di sekolah), prioritaskan keselamatan peserta didik &amp; GTK, aktifkan tim pencegahan/satgas, catat bukti seperlunya, dan hubungi kanal resmi dinas.</p>
+      </details>
+    </div>
+    <main id="dinasList" class="grid"></main>
   </section>
 
   <section id="viewFaq" class="faq-wrap" style="display:none;">
@@ -187,10 +227,93 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzjrgcjMOsQbyLIRx8AR8tyW6A5OmNWB1TvQ_uxcCmWSXeDtqxf9Eu9FdC9uaky-Ikl/exec';
+    const AR_CATEGORIES = [
+      { label: '8 SNP', persona: 'Pak Sony', img: 'assets/pak-sony.jpg', desc: 'Standar mutu nasional' },
+      { label: 'Program Prioritas Kementerian', persona: 'Bu Endhah', img: 'assets/bu-endhah.jpg', desc: 'Akreditasi & mutu' },
+      { label: 'Kegiatan Rutin', persona: 'Bu Idha', img: 'assets/bu-idha.jpg', desc: 'SPMB & agenda berkala' },
+      { label: 'Tata Kelola, Perlindungan & Layanan', persona: 'Pak Chan', img: 'assets/pak-chan.jpg', desc: 'Keamanan & layanan' },
+      { label: 'Perda / Kebijakan Dinas / Aturan Kedaruratan', persona: 'Bu Ayza', img: 'assets/bu-aina.jpg', desc: 'Daerah & darurat' }
+    ];
     let allItems = [];
     let selectedRole = 'ALL';
+    let camStream = null;
     const isValidUrl = u => /^https?:\/\//i.test((u || '').trim());
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('ainaImg').classList.remove('speaking');
+    }
+
+    function speakText(text) {
+      stopSpeech();
+      if (!('speechSynthesis' in window)) return;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'id-ID';
+      utter.onstart = () => document.getElementById('ainaImg').classList.add('speaking');
+      utter.onend = () => document.getElementById('ainaImg').classList.remove('speaking');
+      utter.onerror = () => document.getElementById('ainaImg').classList.remove('speaking');
+      window.speechSynthesis.speak(utter);
+    }
+
+    function switchTab(v) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === v));
+      document.getElementById('viewRegulasi').style.display = v === 'regulasi' ? 'block' : 'none';
+      document.getElementById('viewAr').style.display = v === 'ar' ? 'block' : 'none';
+      document.getElementById('viewDinas').style.display = v === 'dinas' ? 'block' : 'none';
+      document.getElementById('viewFaq').style.display = v === 'faq' ? 'block' : 'none';
+      if (v === 'ar') {
+        document.getElementById('ainaImg').src = 'assets/bu-aina.jpg';
+        document.getElementById('arHostName').textContent = 'Bu Ayza — Asisten Mading Digital';
+        document.getElementById('arSpeechText').textContent =
+          'Halo! Saya Bu Ayza. Selamat datang di Mading Digital Regulasi Pendidikan. Silakan pilih salah satu dari 5 kategori di samping (Pak Sony, Bu Endhah, Bu Idha, Pak Chan, atau Bu Ayza) untuk membuka regulasinya.';
+      }
+    }
+
+    function renderArCategories() {
+      const grid = document.getElementById('arCatGrid');
+      grid.innerHTML = AR_CATEGORIES.map(c => `
+        <button class="ar-cat-card" type="button" data-cat="${esc(c.label)}" data-img="${esc(c.img)}" data-persona="${esc(c.persona)}">
+          <img src="${esc(c.img)}" alt="${esc(c.persona)}" />
+          <div>
+            <strong>${esc(c.persona)} • ${esc(c.label)}</strong>
+            <span>${esc(c.desc)}</span>
+          </div>
+        </button>
+      `).join('');
+      grid.querySelectorAll('.ar-cat-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopSpeech();
+          const cat = btn.dataset.cat;
+          document.getElementById('filterKlasifikasi').value = cat;
+          render();
+          switchTab('regulasi');
+        });
+      });
+    }
+
+    document.getElementById('btnSpeak').addEventListener('click', () => {
+      speakText(document.getElementById('arSpeechText').textContent);
+    });
+    document.getElementById('btnStopSpeak').addEventListener('click', stopSpeech);
+
+    document.getElementById('btnToggleCam').addEventListener('click', async () => {
+      const video = document.getElementById('arVideo');
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+        video.style.display = 'none';
+        return;
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        video.srcObject = camStream;
+        video.style.display = 'block';
+      } catch (_) {
+        document.getElementById('arSpeechText').textContent =
+          'Kamera tidak diizinkan atau belum tersedia. Mode Ruang Virtual Bu Ayza tetap aktif di layar.';
+      }
+    });
 
     function parseDateScore(item) {
       const raw = String(item.tanggal_terbit || item.tanggal_update || '').trim();
@@ -269,18 +392,12 @@
         btn.classList.add('active');
         selectedRole = btn.dataset.role;
         render();
+        renderDinas();
       });
     });
 
     document.querySelectorAll('.tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        btn.classList.add('active');
-        const v = btn.dataset.view;
-        document.getElementById('viewRegulasi').style.display = v === 'regulasi' ? 'block' : 'none';
-        document.getElementById('viewDaerah').style.display = v === 'daerah' ? 'block' : 'none';
-        document.getElementById('viewFaq').style.display = v === 'faq' ? 'block' : 'none';
-      });
+      btn.addEventListener('click', () => switchTab(btn.dataset.view));
     });
 
     function openBedah(idx) {
@@ -313,6 +430,46 @@
     }
     document.getElementById('closeQr').addEventListener('click', () => document.getElementById('qrModal').close());
 
+    function cardHtml(item, idx) {
+      const hasQr = isValidUrl(item.tautan_drive) || isValidUrl(item.tautan_resmi);
+      return `
+        <article class="card">
+          <div class="badges">
+            <span class="badge">${esc(item.klasifikasi)}</span>
+            <span class="badge status">${esc(item.status_berlaku)}</span>
+            ${item.subkategori ? `<span class="badge tag">${esc(item.subkategori)}</span>` : ''}
+          </div>
+          <h2>${esc(item.judul_peraturan)}</h2>
+          <div class="meta">${esc(item.nomor_tahun)} • Target: ${esc(item.peran_target)}</div>
+          <div><div class="section-label">Bedah Pasal Kunci</div><div>${esc(item.pasal_kunci)}</div></div>
+          <div><div class="section-label">Implementasi di Sekolah</div><div>${esc(item.implementasi_sekolah)}</div></div>
+          <div class="actions">
+            <button class="btn btn-ghost" type="button" onclick="openBedah(${idx})">Bedah Pasal</button>
+            <button class="btn btn-ai" type="button" onclick="analyzeWithGemini(${idx})">Analisis AI</button>
+            ${hasQr ? `<button class="btn btn-ghost" type="button" onclick="openQr(${idx})">QR</button>` : ''}
+            ${isValidUrl(item.tautan_resmi) ? `<a class="btn btn-primary" href="${esc(item.tautan_resmi)}" target="_blank" rel="noopener">Tautan Resmi</a>` : ''}
+            ${isValidUrl(item.tautan_drive) ? `<a class="btn btn-drive" href="${esc(item.tautan_drive)}" target="_blank" rel="noopener">File Drive</a>` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderDinas() {
+      const el = document.getElementById('dinasList');
+      const items = allItems
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => {
+          const isDinas = /perda|dinas|darurat|perbup|perwali/i.test(`${item.klasifikasi || ''} ${item.subkategori || ''}`);
+          const matchR = selectedRole === 'ALL' || (item.peran_target || '').toLowerCase().includes(selectedRole.toLowerCase());
+          return isDinas && matchR;
+        });
+      if (!items.length) {
+        el.innerHTML = '<p>Belum ada dokumen pada kategori Perda / Kebijakan Dinas / Aturan Kedaruratan.</p>';
+        return;
+      }
+      el.innerHTML = items.map(({ item, idx }) => cardHtml(item, idx)).join('');
+    }
+
     function render() {
       const k = document.getElementById('filterKlasifikasi').value;
       const s = document.getElementById('filterStatus').value;
@@ -332,32 +489,19 @@
         el.innerHTML = '<p>Tidak ada regulasi yang cocok.</p>';
         return;
       }
-      el.innerHTML = filtered.map(({ item, idx }) => {
-        const hasQr = isValidUrl(item.tautan_drive) || isValidUrl(item.tautan_resmi);
-        return `
-          <article class="card">
-            <div class="badges">
-              <span class="badge">${esc(item.klasifikasi)}</span>
-              <span class="badge status">${esc(item.status_berlaku)}</span>
-              ${item.subkategori ? `<span class="badge tag">${esc(item.subkategori)}</span>` : ''}
-            </div>
-            <h2>${esc(item.judul_peraturan)}</h2>
-            <div class="meta">${esc(item.nomor_tahun)} • Target: ${esc(item.peran_target)}</div>
-            <div><div class="section-label">Bedah Pasal Kunci</div><div>${esc(item.pasal_kunci)}</div></div>
-            <div><div class="section-label">Implementasi di Sekolah</div><div>${esc(item.implementasi_sekolah)}</div></div>
-            <div class="actions">
-              <button class="btn btn-ghost" type="button" onclick="openBedah(${idx})">Bedah Pasal</button>
-              <button class="btn btn-ai" type="button" onclick="analyzeWithGemini(${idx})">Analisis AI</button>
-              ${hasQr ? `<button class="btn btn-ghost" type="button" onclick="openQr(${idx})">QR</button>` : ''}
-              ${isValidUrl(item.tautan_resmi) ? `<a class="btn btn-primary" href="${esc(item.tautan_resmi)}" target="_blank" rel="noopener">Tautan Resmi</a>` : ''}
-              ${isValidUrl(item.tautan_drive) ? `<a class="btn btn-drive" href="${esc(item.tautan_drive)}" target="_blank" rel="noopener">File Drive</a>` : ''}
-            </div>
-          </article>
-        `;
-      }).join('');
+      el.innerHTML = filtered.map(({ item, idx }) => cardHtml(item, idx)).join('');
     }
 
     async function init() {
+      renderArCategories();
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('klasifikasi')) {
+        document.getElementById('filterKlasifikasi').value = params.get('klasifikasi');
+      }
+      if (params.get('tab') === 'ar') {
+        switchTab('ar');
+      }
+
       const notice = document.getElementById('notice');
       if (!API_URL.startsWith('https://')) {
         notice.style.display = 'block';
@@ -370,6 +514,7 @@
         allItems = (data && data.items) || [];
         renderWhatsNew();
         render();
+        renderDinas();
       } catch (err) {
         notice.style.display = 'block';
         notice.textContent = 'Gagal memuat data regulasi. Pastikan Web App Publik sudah diatur Anyone.';
